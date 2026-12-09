@@ -1,0 +1,19 @@
+{
+  "name": "fbhome",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Control FRITZ!Box DECT radiator thermostats with Google Home (Cloudflare Worker)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.js",
+    "test:load": "node --test --test-concurrency=1 test/load.slow.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.1"
+  },
+  "allowScripts": {
+    "workerd@1.20261203.1": true
+  }
+}

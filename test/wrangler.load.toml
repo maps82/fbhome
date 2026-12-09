@@ -1,0 +1,12 @@
+# Only for the load test (npm run test:load)
+name = "fbhome-load"
+main = "../src/index.js"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "BOX"
+class_name = "FritzBox"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["FritzBox"]

@@ -1,0 +1,30 @@
+name = "fbhome"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# All settings are stored as secrets (npx wrangler secret put NAME), see README.md.
+# Required: FRITZ_URL, FRITZ_USER, FRITZ_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
+#           TOKEN_SECRET, LINK_PASSWORD
+# Recommended: GOOGLE_PROJECT_ID (your Google Home project ID; restricts the allowed redirect_uri)
+# Optional: TEMP_SENSORS, GOOGLE_SERVICE_ACCOUNT (see README.md)
+#
+# Optional switches can go here as plain variables:
+# [vars]
+# "1" = use the old MD5 login instead of PBKDF2 (if the Worker hits its CPU limit)
+# FRITZ_LEGACY_LOGIN = "1"
+# "1" = also report thermostats that belong to a FRITZ! group individually; otherwise only the group
+# SHOW_GROUP_MEMBERS = "1"
+
+# Every 5 minutes: report changes at the box to Google (only with the GOOGLE_SERVICE_ACCOUNT secret)
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Single gateway for all access to the FRITZ!Box (src/box.js), included in the free plan
+[[durable_objects.bindings]]
+name = "BOX"
+class_name = "FritzBox"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["FritzBox"]
