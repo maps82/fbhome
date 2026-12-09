@@ -330,6 +330,7 @@ export function parseDeviceList(xml) {
     const [, kind, attrs, body] = m;
     const hkr = /<hkr>([\s\S]*?)<\/hkr>/.exec(body)?.[1];
     if (hkr === undefined) continue; // not a thermostat
+    const nextChange = xmlTag(hkr, "nextchange") ?? "";
 
     const tempBlock = /<temperature>([\s\S]*?)<\/temperature>/.exec(body)?.[1] ?? "";
     const celsius = num(xmlTag(tempBlock, "celsius"));
@@ -359,6 +360,8 @@ export function parseDeviceList(xml) {
       windowOpen: xmlTag(hkr, "windowopenactiv") === "1",
       boostActive: xmlTag(hkr, "boostactive") === "1",
       boostEnd: num(xmlTag(hkr, "boostactiveendtime")) || null, // Unix time in seconds
+      nextSwitch: num(xmlTag(nextChange, "endperiod")) || null, // Unix time in seconds
+      nextSwitchSetpoint: num(xmlTag(nextChange, "tchange")),
       summerActive: xmlTag(hkr, "summeractive") === "1",
       holidayActive: xmlTag(hkr, "holidayactive") === "1",
     });

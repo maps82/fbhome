@@ -59,6 +59,9 @@ font-weight:500;background:var(--chip);color:var(--muted);white-space:nowrap}
 .chip.ok{background:var(--ok-soft);color:var(--ok)}
 .chip.warn{background:var(--warn-soft);color:var(--warn)}
 .chip.err{background:var(--err-soft);color:var(--err)}
+.chip.next-switch{align-self:center;justify-content:center;flex-wrap:wrap;background:var(--accent-soft);
+gap:.25rem;margin-top:-.25rem;padding:.125rem .45rem;font-size:.75rem;line-height:1.25;text-align:center;white-space:normal}
+.next-switch time,.next-switch strong{color:var(--text);font-weight:600;white-space:nowrap}
 .meta{font-size:.85rem;color:var(--muted);display:flex;flex-direction:column;gap:.15rem}
 table{width:100%;border-collapse:collapse;font-size:.92rem}
 th{text-align:left;font-weight:500;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
@@ -193,16 +196,16 @@ export function errorPage(message) {
 }
 
 /** Setpoint as a number without unit, or "Off"/"On" */
-function setpointParts(t) {
-  if (t.tsoll === HKR_OFF) return { text: "Off", off: true, value: null };
-  if (t.tsoll === HKR_ON) return { text: "On", off: false, value: null };
-  const c = tsollToCelsius(t.tsoll);
-  return { text: fmtC(c).replace(" °C", ""), off: false, value: c };
+function setpointParts(tsoll) {
+  if (tsoll === HKR_OFF) return { text: "Off", off: true, value: null };
+  if (tsoll === HKR_ON) return { text: "On", off: false, value: null };
+  const c = tsollToCelsius(tsoll);
+  return { text: c === null ? null : String(c), off: false, value: c };
 }
 
 function setpointHtml(t) {
-  const sp = setpointParts(t);
-  return html`<div class="set ${sp.off && "off"}">${sp.text}${sp.value !== null && html`<small>°C</small>`}</div>`;
+  const sp = setpointParts(t.tsoll);
+  return html`<div class="set ${sp.off && "off"}">${sp.text ?? "–"}${sp.value !== null && html`<small>°C</small>`}</div>`;
 }
 
 const nowHtml = (t) => html`<div class="now">Room <strong>${fmtC(t.ambient)}</strong></div>`;
@@ -211,6 +214,18 @@ function boostText(end) {
   if (!end) return "Boost";
   const time = new Date(end * 1000).toLocaleTimeString("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" });
   return `Boost until ${time}`;
+}
+
+const switchTimeFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Berlin", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+});
+
+function nextSwitchBadge(timestamp, setpoint) {
+  const date = new Date(timestamp * 1000);
+  if (!(date > Date.now())) return null;
+  const sp = setpointParts(setpoint);
+  const target = sp.value === null ? sp.text : fmtC(sp.value);
+  return html`<div class="chip next-switch">Next <time datetime="${date.toISOString()}">${switchTimeFormat.format(date)}</time>${target && html` <strong>→ ${target}</strong>`}</div>`;
 }
 
 function cardParts(t, { inGoogle, groupName }) {
@@ -240,7 +255,7 @@ function cardParts(t, { inGoogle, groupName }) {
 /** Tile as a round dial: arc from 8 to 28 °C, setpoint large in the center, room temperature below. */
 function roomCard(t, opts) {
   const { top, bottom } = cardParts(t, opts);
-  const sp = setpointParts(t);
+  const sp = setpointParts(t.tsoll);
   const C = 2 * Math.PI * 52; // circumference
   const G = C * 0.75; // scale over 270°
   const frac = sp.value !== null ? (sp.value - 8) / 20 : t.tsoll === HKR_ON ? 1 : 0;
@@ -259,6 +274,7 @@ function roomCard(t, opts) {
       <div class="center">${setpointHtml(t)}<div class="label">Set to</div></div>
     </div>
     ${nowHtml(t)}
+    ${nextSwitchBadge(t.nextSwitch, t.nextSwitchSetpoint)}
     ${bottom}
   </div>`;
 }

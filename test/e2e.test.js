@@ -41,6 +41,9 @@ const ENV = {
   ...(process.env.FRITZ_LEGACY_LOGIN ? { FRITZ_LEGACY_LOGIN: process.env.FRITZ_LEGACY_LOGIN } : {}),
 };
 const REDIRECT = "https://oauth-redirect.googleusercontent.com/r/fbhome-test";
+const nextYear = new Date().getUTCFullYear() + 1;
+const winterSwitch = Date.UTC(nextYear, 0, 15, 17, 30) / 1000;
+const summerSwitch = Date.UTC(nextYear, 6, 15, 17, 30) / 1000;
 
 // ---------- simulated FRITZ!Box ----------
 
@@ -62,10 +65,10 @@ const box = {
   salt1: "aa11bb22cc33dd44",
   salt2: "ee55ff6677889900",
   devices: [
-    { id: 11, ain: "09995 0000001", name: "Schlafzimmer", present: 1, tsoll: 36, celsius: 195 },
-    { id: 12, ain: "09995 0000002", name: "Bad &amp; WC", present: 1, tsoll: 253, celsius: 210 },
+    { id: 11, ain: "09995 0000001", name: "Schlafzimmer", present: 1, tsoll: 36, celsius: 195, nextSwitch: winterSwitch, nextSwitchSetpoint: 43 },
+    { id: 12, ain: "09995 0000002", name: "Bad &amp; WC", present: 1, tsoll: 253, celsius: 210, nextSwitch: winterSwitch, nextSwitchSetpoint: 255 },
     { id: 13, ain: "09995 0000003", name: "Küche", present: 0, tsoll: 40, celsius: 0 },
-    { id: 16, ain: "09995 0000016", name: "Wohnzimmer links", present: 1, tsoll: 40, celsius: 200 },
+    { id: 16, ain: "09995 0000016", name: "Wohnzimmer links", present: 1, tsoll: 40, celsius: 200, nextSwitch: summerSwitch, nextSwitchSetpoint: 254 },
     { id: 17, ain: "09995 0000017", name: "Wohnzimmer rechts", present: 1, tsoll: 40, celsius: 211 },
   ],
   // Group "Wohnzimmer" made of the two Wohnzimmer thermostats (without its own temperature, like on the FRITZ!Box)
@@ -90,7 +93,8 @@ function deviceListXml() {
       (d) => `<device identifier="${d.ain}" id="${d.id}" functionbitmask="320" fwversion="05.16" manufacturer="AVM" productname="FRITZ!DECT 301">
 <present>${d.present}</present><txbusy>0</txbusy><name>${d.name}</name><battery>80</battery><batterylow>0</batterylow>
 <temperature><celsius>${d.celsius}</celsius><offset>0</offset></temperature>
-<hkr><tist>${Math.round(d.celsius / 5)}</tist><tsoll>${d.tsoll}</tsoll><absenk>32</absenk><komfort>42</komfort><lock>0</lock><devicelock>0</devicelock><errorcode>0</errorcode><windowopenactiv>0</windowopenactiv><boostactive>${d.boost ? 1 : 0}</boostactive><boostactiveendtime>${d.boost || 0}</boostactiveendtime><batterylow>0</batterylow><battery>80</battery><summeractive>0</summeractive><holidayactive>0</holidayactive></hkr>
+<hkr><tist>${Math.round(d.celsius / 5)}</tist><tsoll>${d.tsoll}</tsoll><absenk>32</absenk><komfort>42</komfort><lock>0</lock><devicelock>0</devicelock><errorcode>0</errorcode><windowopenactiv>0</windowopenactiv><boostactive>${d.boost ? 1 : 0}</boostactive><boostactiveendtime>${d.boost || 0}</boostactiveendtime><batterylow>0</batterylow><battery>80</battery><summeractive>0</summeractive><holidayactive>0</holidayactive>
+${d.present ? `<nextchange><endperiod>${d.nextSwitch ?? 0}</endperiod><tchange>${d.nextSwitchSetpoint ?? 255}</tchange></nextchange>` : ""}</hkr>
 </device>`,
     )
     .join("");
@@ -99,7 +103,8 @@ function deviceListXml() {
     .map(
       (g) => `<group identifier="${g.ain}" id="${g.id}" functionbitmask="4160" fwversion="1.0" manufacturer="AVM" productname="">
 <present>${g.present}</present><txbusy>0</txbusy><name>${g.name}</name>
-<hkr><tsoll>${g.tsoll}</tsoll><absenk>32</absenk><komfort>42</komfort><lock>0</lock><devicelock>0</devicelock><errorcode>0</errorcode><windowopenactiv>0</windowopenactiv><boostactive>${g.boost ? 1 : 0}</boostactive><summeractive>0</summeractive><holidayactive>0</holidayactive></hkr>
+<hkr><tsoll>${g.tsoll}</tsoll><absenk>32</absenk><komfort>42</komfort><lock>0</lock><devicelock>0</devicelock><errorcode>0</errorcode><windowopenactiv>0</windowopenactiv><boostactive>${g.boost ? 1 : 0}</boostactive><summeractive>0</summeractive><holidayactive>0</holidayactive>
+<nextchange><endperiod>${summerSwitch}</endperiod><tchange>253</tchange></nextchange></hkr>
 <groupinfo><masterdeviceid>0</masterdeviceid><members>${g.members}</members></groupinfo></group>`,
     )
     .join("");
@@ -486,7 +491,7 @@ test("Report State: after commands and scheduled, only changes", async () => {
   await smarthome(token, "action.devices.SYNC"); // linked again for the following tests
 });
 
-test("check page shows the thermostats", async () => {
+test("check page shows the thermostats and their next switching times", async () => {
   const res = await fetch(`${W}/check`, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -501,4 +506,9 @@ test("check page shows the thermostats", async () => {
   assert.match(text, /Room temperature for/);
   assert.doesNotMatch(text, /can be assigned with/); // hint only without TEMP_SENSORS
   assert.match(text, /Bad &#38; WC/);
+  const switches = [...text.matchAll(/class="chip next-switch">Next <time[^>]+>([^<]+)<\/time>(?: <strong>→ ([^<]+)<\/strong>)?<\/div>/g)];
+  assert.equal(switches.length, 4);
+  assert.match(switches[0][1], /15 Jan.*18:30/);
+  assert.match(switches[2][1], /15 Jul.*19:30/);
+  assert.deepEqual(switches.map((match) => match[2]), ["21.5 °C", undefined, "Off", "On"]);
 });
