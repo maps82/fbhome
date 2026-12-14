@@ -1,4 +1,8 @@
-# fbhome – FRITZ!Box heating with Google Home
+# fbhome – FRITZ!DECT thermostats with Google Home
+
+**Control FRITZ!DECT radiator thermostats through Google Home using a self-hosted Cloudflare Worker.** An unofficial, free-to-run alternative for people looking for a replacement for the discontinued FB Smart Home integration. No additional bridge hardware is required, but a FRITZ!Box with compatible thermostats and HTTPS remote access is.
+
+**Deutsch:** Mit fbhome kannst du **FRITZ!DECT-Heizkörperthermostate über Google Home steuern** – per Sprache oder Google-Home-App. Das Projekt ist eine kostenlose, selbst eingerichtete Alternative für Nutzer des eingestellten **FB Smart Home**-Dienstes. Es ist **kein offizieller Nachfolger** und nicht mit dessen Entwickler verbunden. Die ausführliche Einrichtungsanleitung steht unten auf Englisch; die FRITZ!Box-Menüpunkte sind auch auf Deutsch angegeben.
 
 Control the FRITZ!DECT radiator thermostats on your FRITZ!Box with Google Home and your voice:
 
@@ -17,7 +21,7 @@ Google Home ──► Cloudflare Worker (fbhome) ──► https://xxxx.myfritz.
 
 This is not a hosted service: everyone deploys their own copy to their own Cloudflare account.
 
-> **Status:** Written with the help of an AI coding assistant and reviewed and tested by the author. So far it has only been tested with a single **FRITZ!Box 7530**. Other models with FRITZ!DECT thermostats should work the same way (same AHA HTTP interface), but that is not verified. Reports from other models are welcome.
+> **Status:** Written with the help of an AI coding assistant and reviewed and tested by the author. So far it has only been tested with a single **FRITZ!Box 7530**. Other models with FRITZ!DECT thermostats should work the same way (same AHA HTTP interface), but that is not verified. Compatibility with other models has not yet been verified.
 
 ---
 
@@ -276,6 +280,12 @@ Structure:
 - `src/homegraph.js` – Report State: service account authentication, reporting states to Google
 - `src/ui.js` – pages (check page, password form)
 - `src/index.js` – routing and the `/check` page
+
+## Background and compatibility
+
+fbhome was created after the independent **FB Smart Home** service was discontinued. It aims to make a similar Google Home thermostat use case possible through a separately deployed Cloudflare Worker; it is **not an official successor, fork, or full feature-for-feature replacement**. In particular, this project focuses on FRITZ!DECT heating controls via Google Home, not Alexa or every device type previously supported by FB Smart Home.
+
+Currently confirmed by the author: **FRITZ!Box 7530**. Compatibility with other FRITZ!Box models and FRITZ!DECT thermostats is not yet verified. This README documents only the author's tested setup.
 
 ## Disclaimer
 
