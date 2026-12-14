@@ -1,4 +1,8 @@
-# fbhome – FRITZ!Box heating with Google Home
+# fbhome – FRITZ!DECT thermostats with Google Home
+
+**Control FRITZ!DECT radiator thermostats through Google Home using a self-hosted Cloudflare Worker.** An independent, unofficial project for users of FRITZ!DECT thermostats, including former users of the discontinued FB Smart Home integration. No additional bridge hardware is required, but a FRITZ!Box with compatible thermostats and HTTPS remote access is.
+
+**Deutsch:** Mit fbhome kannst du **FRITZ!DECT-Heizkörperthermostate über Google Home steuern** – per Sprache oder Google-Home-App. Das unabhängig entwickelte Projekt kann auch von ehemaligen Nutzern des eingestellten **FB Smart Home**-Dienstes verwendet werden. Es ist **kein offizieller Nachfolger** und nicht mit dessen Entwickler verbunden. Die ausführliche Einrichtungsanleitung steht unten auf Englisch; die FRITZ!Box-Menüpunkte sind auch auf Deutsch angegeben.
 
 Control the FRITZ!DECT radiator thermostats on your FRITZ!Box with Google Home and your voice:
 
@@ -7,7 +11,7 @@ Control the FRITZ!DECT radiator thermostats on your FRITZ!Box with Google Home a
 > "Hey Google, turn off the heating in the kitchen."
 > "Hey Google, what's the temperature in the bedroom?"
 
-It works in any language Google Assistant supports (the author uses it in German).
+It works in any language Google Assistant supports.
 
 Cost: none. It runs as a **Cloudflare Worker** (free plan, no credit card) and talks to your FRITZ!Box via **MyFRITZ! remote access**.
 
@@ -17,7 +21,7 @@ Google Home ──► Cloudflare Worker (fbhome) ──► https://xxxx.myfritz.
 
 This is not a hosted service: everyone deploys their own copy to their own Cloudflare account.
 
-> **Status:** Written with the help of an AI coding assistant and reviewed and tested by the author. So far it has only been tested with a single **FRITZ!Box 7530**. Other models with FRITZ!DECT thermostats should work the same way (same AHA HTTP interface), but that is not verified. Reports from other models are welcome.
+> **Status:** Written with the help of an AI coding assistant and reviewed and tested by the author. So far it has only been tested with a single **FRITZ!Box 7530**. Other models with FRITZ!DECT thermostats should work the same way (same AHA HTTP interface), but that is not verified. Compatibility with other models has not yet been verified.
 
 ---
 
@@ -238,7 +242,7 @@ Over MyFRITZ!, a FRITZ!Box 7530 took up to 7 seconds per login and up to 4 secon
 
 ## Security
 
-- The Worker knows the password of a FRITZ!Box user that has **only** Smart Home permissions. Even if it leaks, an attacker can do no more than change the heating.
+- The Worker stores credentials for a FRITZ!Box user with **only** Smart Home permissions. If compromised, these credentials may allow access to or control of Smart Home devices. Keep them secure.
 - The HTTPS remote access makes the FRITZ!Box login page reachable from the internet. All FRITZ!Box users with internet access therefore need strong passwords. After failed logins the box makes you wait longer and longer before the next attempt.
 - Only someone who knows `LINK_PASSWORD` can link or open the check page. fbhome does not limit login attempts, so use a long random value. Only someone who knows `GOOGLE_CLIENT_SECRET` can obtain tokens.
 
@@ -276,6 +280,12 @@ Structure:
 - `src/homegraph.js` – Report State: service account authentication, reporting states to Google
 - `src/ui.js` – pages (check page, password form)
 - `src/index.js` – routing and the `/check` page
+
+## Background and compatibility
+
+fbhome was created after the independent **FB Smart Home** service was discontinued. It aims to make a similar Google Home thermostat use case possible through a separately deployed Cloudflare Worker; it is **not an official successor, fork, or full feature-for-feature replacement**. In particular, this project focuses on FRITZ!DECT heating controls via Google Home, not Alexa or every device type previously supported by FB Smart Home.
+
+Currently confirmed by the author: **FRITZ!Box 7530**. Compatibility with other FRITZ!Box models and FRITZ!DECT thermostats is not yet verified. This README documents only the author's tested setup.
 
 ## Disclaimer
 
